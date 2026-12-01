@@ -9,7 +9,8 @@ on:
 # Cancel superseded runs on the same ref (e.g. rapid pushes to a PR).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only PR runs are superseded; every main commit must finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Least privilege at the workflow level; jobs widen only what they need.
 # Without this block the repository default applies, which on many repos is
