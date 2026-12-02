@@ -7,6 +7,7 @@ read_when:
   - 메뉴바·플로팅 펫 등 상시 표시 애니메이션의 성능을 손볼 때
   - 스프라이트·이미지를 고정 크기 프레임에 그릴 때(비율 왜곡 부류)
   - 세이브 이전/병합·외부 파일 입력 경로를 만들 때
+  - GitHub Actions 워크플로의 concurrency·cancel 설정을 건드릴 때
 ---
 
 # 결함 대응 축적 규칙
@@ -459,6 +460,16 @@ read_when:
   `default.profdata` 를 구형 Xcode의 `xcrun llvm-cov` 로 읽으면 `unsupported instrumentation profile format
   version` 으로 테스트 성공 뒤 게이트만 실패한다. `test-gate.sh` 는 현재 `swift` 실경로 옆의 `llvm-cov` 를
   우선하고, sibling이 없는 Apple toolchain에서만 `xcrun --find llvm-cov` 로 폴백한다.
+
+- **Never set `cancel-in-progress: true` on a workflow that runs on push to `main`.** CodeQL and CI used
+  one concurrency group per ref with unconditional cancellation, so pushing the release commit two
+  minutes after merging #59 cancelled the merge's runs and sent "All jobs were cancelled" emails. The
+  release commit's own runs passed, so nothing went unscanned, but every merge-then-release did this.
+  **Why it was missed:** PR runs never exercise `main` concurrency; the setting only misbehaves after
+  merge. Rule: `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`, so PR runs are still
+  superseded and `main`/scheduled runs finish. Swept: `codeql.yml`, `ci.yml` fixed in #60;
+  `release-provenance.yml` has no concurrency block. Note GitHub still drops a *pending* run when a
+  third lands in the same group. (2026-12-01, #60.)
 
 ## 자격증명·Keychain
 
