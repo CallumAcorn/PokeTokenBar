@@ -14,6 +14,8 @@ on:
     paths-ignore: ["docs/**", "**/*.md"]
   schedule:
     - cron: "23 3 * * 1"
+  # Manual start, for when a GitHub outage drops the push event.
+  workflow_dispatch:
 
 concurrency:
   group: codeql-${{ github.ref }}

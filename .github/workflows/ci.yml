@@ -7,6 +7,8 @@ on:
   pull_request:
     branches: [main]
     paths-ignore: ["docs/**", "**/*.md"]
+  # Manual start, for when a GitHub outage drops the push event.
+  workflow_dispatch:
 
 # Cancel superseded runs on the same ref (e.g. rapid pushes to a PR).
 concurrency:
