@@ -1,0 +1,2 @@
+# Plan tier name ("default_claude_max_20x") in a test fixture, not a credential.
+df6252462c816edb1587e1a77b7092ece48bb235:Tests/PokeTokenBarTests/PokeTokenBarTests.swift:generic-api-key:256

@@ -471,6 +471,17 @@ read_when:
   `release-provenance.yml` has no concurrency block. Note GitHub still drops a *pending* run when a
   third lands in the same group. (2026-12-01, #60.)
 
+- **CI and CodeQL silently stopped: toggle Actions before suspecting the workflows.** From 4 Dec no
+  push, PR or schedule created a run, with no failure email. The repo API still said
+  `enabled: true`, but `gh workflow run` returned `422 Actions has been disabled for this repository`.
+  Turning Actions off and on in Settings → Actions fixed it (2026-12-07). Signal: a merge with zero runs
+  (`gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>"` → `total_count: 0`) is a delivery
+  problem, not a workflow bug; try a `workflow_dispatch` (#63) to get the real error.
+- **A manual `secret-scan` (`workflow_dispatch`) scans the whole history; push/PR scans only the new range.**
+  The first `workflow_dispatch` run after #63 failed on a 2026-07-15 upstream test fixture
+  (`"default_claude_max_20x"`, a plan tier name) that range scans had never reached. Suppress a
+  verified false positive by fingerprint in `.gitleaksignore`, never by disabling the rule.
+
 ## 자격증명·Keychain
 
 - **`kSecMatchLimitAll` 과 `kSecReturnData` 는 같이 못 쓴다 — macOS 가 errSecParam(-50) 으로 거절한다.**
