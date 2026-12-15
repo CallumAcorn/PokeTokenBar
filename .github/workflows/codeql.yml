@@ -28,8 +28,9 @@ permissions:
 jobs:
   analyze:
     name: analyze (swift)
-    # Swift analysis needs a macOS runner; macos-15 matches ci.yml (Swift 6 / Xcode 16).
-    runs-on: macos-15
+    # Swift analysis needs a macOS runner. Intel, not arm64: the scheduled scan kept failing
+    # unattended when the arm64 pool ran out. Same Xcode 16.4 as ci.yml's macos-15.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     permissions:
       contents: read
